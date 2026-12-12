@@ -171,6 +171,19 @@ class Week extends Model
         return $players->orderBy('position', 'asc')->orderBy('team_id', 'asc')->get();
     }
 
+    /**
+     * The player who holds a team's position this week: the one with this week's score row,
+     * falling back to the position's original player.
+     */
+    public function playerFor(int $teamId, int $position): ?Player
+    {
+        $players = Player::where('team_id', $teamId)->where('position', $position)->orderBy('id');
+
+        return (clone $players)
+            ->whereHas('scores', fn ($query) => $query->where('score_type', 'weekly_score')->where('foreign_key', $this->id))
+            ->first() ?? $players->first();
+    }
+
     public function matchup($selected_matchup): \Illuminate\Support\Collection
     {
         $matchups = [

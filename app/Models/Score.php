@@ -53,6 +53,10 @@ class Score extends Model
             $opponent_team_id = $week->c_first_id;
         }
 
-        return Player::where('team_id', $opponent_team_id)->where('position', $player->position)->first();
+        if (! $opponent_team_id) {
+            return Player::where('team_id', $opponent_team_id)->where('position', $player->position)->first();
+        }
+
+        return $week->playerFor($opponent_team_id, $player->position);
     }
 }

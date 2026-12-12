@@ -301,13 +301,13 @@ class UpdatePlayerStats implements ShouldQueue
                 $team->points += $positionPoints;
 
                 if ($player->position == 1) {
-                    $team->p1_points = $positionPoints;
+                    $team->p1_points += $positionPoints;
                 } elseif ($player->position == 2) {
-                    $team->p2_points = $positionPoints;
+                    $team->p2_points += $positionPoints;
                 } elseif ($player->position == 3) {
-                    $team->p3_points = $positionPoints;
+                    $team->p3_points += $positionPoints;
                 } elseif ($player->position == 4) {
-                    $team->p4_points = $positionPoints;
+                    $team->p4_points += $positionPoints;
                 }
             }
 
