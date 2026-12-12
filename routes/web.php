@@ -62,6 +62,8 @@ Route::middleware([IsAdmin::class])->group(function () {
     Route::livewire('/admin/seasons/create', 'admin.seasons.create')->name('admin.seasons.create');
     Route::livewire('/admin/scores/week/{week}/edit', 'admin.scores.edit')->name('week-score-edit');
     Route::livewire('/admin/waitlist', 'admin.waitlist.index')->name('admin.waitlist.index');
+    Route::livewire('/admin/dues', 'admin.dues.index')->name('admin.dues.index');
+    Route::livewire('/admin/results', 'admin.results.index')->name('admin.results.index');
 });
 
 Route::get('/google/redirect', function () {

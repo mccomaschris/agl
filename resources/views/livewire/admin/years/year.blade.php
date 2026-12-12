@@ -56,25 +56,21 @@ new class extends Component
 }; ?>
 
 <flux:table.row>
-    <flux:table.cell variant="strong">
-		{{ $year->name }}
-	</flux:table.cell>
+    <flux:table.cell>
+        <span class="text-base font-semibold text-zinc-900 tabular-nums dark:text-white">{{ $year->name }}</span>
+    </flux:table.cell>
 
     <flux:table.cell>
-		@if($year->active)
-			<flux:badge color="emerald" size="sm" inset="top bottom">Active</flux:badge>
-		@else
-			<flux:badge size="sm" inset="top bottom">Inactive</flux:badge>
-		@endif
-	</flux:table.cell>
+        @if ($year->active)
+            <flux:badge color="green" size="sm" icon="play-circle" inset="top bottom">Current</flux:badge>
+        @else
+            <flux:badge color="zinc" size="sm" inset="top bottom">Past</flux:badge>
+        @endif
+    </flux:table.cell>
 
-	<flux:table.cell>
-		{{ $year->start_date }}
-	</flux:table.cell>
+    <flux:table.cell class="tabular-nums">{{ $year->start_date ? \Carbon\Carbon::parse($year->start_date)->format('M j, Y') : '—' }}</flux:table.cell>
 
-	<flux:table.cell>
-		{{ $year->skip_date }}
-	</flux:table.cell>
+    <flux:table.cell class="tabular-nums">{{ $year->skip_date ? \Carbon\Carbon::parse($year->skip_date)->format('M j, Y') : '—' }}</flux:table.cell>
 
     <flux:table.cell>
         <flux:dropdown align="end" offset="-15">

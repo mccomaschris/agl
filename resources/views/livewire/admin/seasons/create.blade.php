@@ -439,11 +439,10 @@ class extends Component
 }; ?>
 
 <div>
-    <flux:heading>New Season</flux:heading>
-    <flux:subheading>Create a new season with teams, weeks, and players</flux:subheading>
+    <x-admin.page-header title="Set up a new season" description="Create the year, its teams and schedule, and seat every player with a starting handicap." />
 
     {{-- Step Indicator --}}
-    <div class="flex items-center gap-2 mt-6 mb-8 flex-wrap">
+    <div class="mt-6 mb-8 flex flex-wrap items-center gap-2">
         @php
             $steps = [
                 1 => 'Year',
@@ -467,7 +466,8 @@ class extends Component
                 class="disabled:cursor-default"
             >
                 <flux:badge
-                    :color="$num < $step ? 'green' : ($num === $step ? 'blue' : 'zinc')"
+                    :color="$num <= $step ? 'green' : 'zinc'"
+                    :variant="$num === $step ? 'solid' : null"
                     size="sm"
                 >
                     {{ $num }}. {{ $label }}

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +26,15 @@ class Score extends Model
     public function year(): BelongsTo
     {
         return $this->belongsTo(Year::class);
+    }
+
+    /**
+     * Weekly scores that have been entered, either with strokes or marked absent.
+     */
+    public function scopePlayed(Builder $query): void
+    {
+        $query->where('score_type', 'weekly_score')
+            ->where(fn (Builder $query) => $query->where('gross', '>', 0)->orWhere('absent', true));
     }
 
     public function opponent(): Player|false

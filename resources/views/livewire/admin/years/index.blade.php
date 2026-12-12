@@ -38,11 +38,20 @@ class extends Component
 
     public function remove($id)
     {
-        Year::findOrFail($id)->delete();
+        $year = Year::findOrFail($id);
+
+        Flux::modal('year-remove-'.$year->id)->close();
+
+        if ($year->weeks()->exists() || $year->players()->exists()) {
+            Flux::toast(variant: 'danger', text: 'This year has weeks or players, so it cannot be deleted.');
+
+            return;
+        }
+
+        $year->teams()->delete();
+        $year->delete();
 
         $this->resetPage();
-
-        Flux::modal('year-remove')->close();
 
         Flux::toast('Year deleted successfully.');
     }
@@ -79,31 +88,57 @@ class extends Component
     }
 }; ?>
 
-<div>
-	<div class="flex justify-between items-center">
-        <div>
-            <flux:heading>Years</flux:heading>
-            <flux:subheading>Manage the site's years and their status</flux:subheading>
+<div class="space-y-6">
+    <x-admin.page-header title="Seasons" description="Each league year. Only one season is active at a time.">
+        <x-slot:actions>
+            <flux:modal.trigger name="year-add">
+                <flux:button variant="primary" icon="plus">Add season</flux:button>
+            </flux:modal.trigger>
+        </x-slot:actions>
+    </x-admin.page-header>
+
+    <x-admin.panel :padded="false">
+
+        <div class="px-4 pb-2">
+
+            <flux:table>
+                <flux:table.columns>
+                    <flux:table.column>Season</flux:table.column>
+                    <flux:table.column>Status</flux:table.column>
+                    <flux:table.column>First week</flux:table.column>
+                    <flux:table.column>Skipped week</flux:table.column>
+                    <flux:table.column></flux:table.column>
+                </flux:table.columns>
+        
+                <flux:table.rows>
+                    @foreach ($years as $year)
+                        <livewire:admin.years.year :$year :key="$year->id" />
+                    @endforeach
+                </flux:table.rows>
+            </flux:table>
+
         </div>
 
-        <flux:modal.trigger name="year-add">
-            <flux:button size="sm" icon="user-plus">Add year</flux:button>
-        </flux:modal.trigger>
-    </div>
+    </x-admin.panel>
+    <flux:modal name="year-add" class="md:w-96" variant="flyout">
+        <form wire:submit="save" class="space-y-6">
+            <div>
+                <flux:heading size="lg">Add season</flux:heading>
+                <flux:subheading>To create the teams and schedule too, use <flux:link href="{{ route('admin.seasons.create') }}" wire:navigate>Set up a new season</flux:link> instead.</flux:subheading>
+            </div>
 
-    <flux:table class="mt-8">
-        <flux:table.columns>
-            <flux:table.column>Name</flux:table.column>
-            <flux:table.column>Active</flux:table.column>
-            <flux:table.column>Start Date</flux:table.column>
-            <flux:table.column>Skip Date</flux:table.column>
-            <flux:table.column></flux:table.column>
-        </flux:table.columns>
+            <flux:input wire:model="name" label="Season" placeholder="{{ now()->year + 1 }}" />
 
-        <flux:table.rows>
-            @foreach ($years as $year)
-                <livewire:admin.years.year :$year :key="$year->id" />
-            @endforeach
-        </flux:table.rows>
-    </flux:table>
+            <flux:date-picker wire:model="start_date" label="First week" />
+
+            <flux:date-picker wire:model="skip_date" label="Skipped week" description="Optional. A Thursday with no match, like July 4th." />
+
+            <flux:switch wire:model="active" label="Make this the current season" align="left" />
+
+            <div class="flex">
+                <flux:spacer />
+                <flux:button type="submit" variant="primary">Add season</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 </div>
