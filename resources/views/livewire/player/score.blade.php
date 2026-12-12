@@ -304,7 +304,7 @@ new class extends Component
 							</div>
 							<div class="w-1/2 flex flex-col text-green-bright">
 								<span class="block uppercase font-semibold tracking-tight text-zinc-300">Rank</span>
-								<span class="block text-3xl lg:text-3xl font-bold">{{ ordinal($player->points_rank) }}</span>
+								<span class="block text-3xl lg:text-3xl font-bold">{{ $player->points_rank ? ordinal($player->points_rank) : '–' }}</span>
 							</div>
 						</div>
 					</div>

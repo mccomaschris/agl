@@ -30,11 +30,11 @@
 					 {{ $player->id !== 320 ? format_handicap($player->hc_full, 4) : '' }}
 				</x-table.td>
 				<x-table.td>
-					{{ $player->id !== 320 ? $player->hc_full_rank : '' }}
+					{{ $player->id !== 320 && $player->hc_full_rank ? $player->hc_full_rank : '' }}
 				</x-table.td>
 				@admin
 					<x-table.td>{{ format_handicap($player->hc_ten, 4) }}</x-table.td>
-				<x-table.td>{{ $player->hc_ten_rank }}</x-table.td>
+				<x-table.td>{{ $player->hc_ten_rank ?: '' }}</x-table.td>
 				@endadmin
 			</x-table.tr-body>
 		@endforeach
