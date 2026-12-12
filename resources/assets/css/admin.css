@@ -5,4 +5,29 @@
 
 @theme {
     --font-sans: Inter, sans-serif;
+
+    --color-green-50: #f1fbef;
+    --color-green-100: #e6f6e3;
+    --color-green-200: #caedc4;
+    --color-green-300: #abe2a1;
+    --color-green-400: #86d578;
+    --color-green-500: #00B140;
+    --color-green-600: #18a000;
+    --color-green-700: #158c00;
+    --color-green-800: #117400;
+    --color-green-900: #0c5300;
+    --color-green-bright: #08cd4f;
+    --color-black-grey: #121514;
+
+    --color-accent: var(--color-green-600);
+    --color-accent-content: var(--color-green-700);
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer theme {
+    .dark {
+        --color-accent: var(--color-green-500);
+        --color-accent-content: var(--color-green-400);
+        --color-accent-foreground: var(--color-white);
+    }
 }

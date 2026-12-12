@@ -52,33 +52,36 @@ class extends Component
     }
 }; ?>
 
-<div>
-    <div class="flex justify-between items-center">
-        <div>
-            <flux:heading>Waitlist</flux:heading>
-            <flux:subheading>Manage players waiting to join the league</flux:subheading>
-        </div>
-    </div>
+<div class="space-y-6">
+    <x-admin.page-header title="Waitlist" description="People waiting for an open spot, in the order they will be offered one."></x-admin.page-header>
 
-    <div class="mt-8 w-full lg:w-1/3">
+    <div class="w-full sm:w-80">
         <flux:input wire:model.live="search" placeholder="Search waitlist..." />
     </div>
 
-    <flux:table :paginate="$entries" class="mt-8">
-        <flux:table.columns>
-            <flux:table.column class="w-16">#</flux:table.column>
-            <flux:table.column>Name</flux:table.column>
-            <flux:table.column>Projected HC</flux:table.column>
-            <flux:table.column>Linked User</flux:table.column>
-            <flux:table.column>Status</flux:table.column>
-            <flux:table.column>Joined</flux:table.column>
-            <flux:table.column></flux:table.column>
-        </flux:table.columns>
+    <x-admin.panel :padded="false">
 
-        <flux:table.rows>
-            @foreach ($entries as $entry)
-                <livewire:admin.waitlist.entry :$entry :key="$entry->id" />
-            @endforeach
-        </flux:table.rows>
-    </flux:table>
+        <div class="px-4 pb-2">
+
+            <flux:table :paginate="$entries">
+                <flux:table.columns>
+                    <flux:table.column class="w-16">#</flux:table.column>
+                    <flux:table.column>Name</flux:table.column>
+                    <flux:table.column>Projected HC</flux:table.column>
+                    <flux:table.column>Linked User</flux:table.column>
+                    <flux:table.column>Status</flux:table.column>
+                    <flux:table.column>Joined</flux:table.column>
+                    <flux:table.column></flux:table.column>
+                </flux:table.columns>
+        
+                <flux:table.rows>
+                    @foreach ($entries as $entry)
+                        <livewire:admin.waitlist.entry :$entry :key="$entry->id" />
+                    @endforeach
+                </flux:table.rows>
+            </flux:table>
+
+        </div>
+
+    </x-admin.panel>
 </div>

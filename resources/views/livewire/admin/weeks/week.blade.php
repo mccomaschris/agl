@@ -124,27 +124,38 @@ new class extends Component
 }; ?>
 
 <flux:table.row>
-    <flux:table.cell variant="strong">
-		{{ $week->week_order }}
-	</flux:table.cell>
+    <flux:table.cell>
+        <span @class([
+            'inline-flex size-8 items-center justify-center rounded-lg text-sm font-semibold tabular-nums',
+            'bg-green-50 text-green-800 dark:bg-green-900/40 dark:text-green-300' => $week->week_date->isPast(),
+            'bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300' => ! $week->week_date->isPast(),
+        ])>{{ $week->week_order }}</span>
+    </flux:table.cell>
 
     <flux:table.cell>
-		{{ \Carbon\Carbon::parse($week->week_date)->format('F j, Y') }}
-	</flux:table.cell>
+        <div class="font-medium text-zinc-900 dark:text-white">{{ $week->week_date->format('D, M j') }}</div>
+        <div class="text-xs text-zinc-500">{{ $week->year->name }} season</div>
+    </flux:table.cell>
 
-	<flux:table.cell>
-		{{ $week->year->name }}
-	</flux:table.cell>
+    <flux:table.cell>
+        @php($sideGame = ['Pin' => ['Closest to pin', 'sky'], 'Net' => ['Low net', 'violet'], 'Putts' => ['Fewest putts', 'amber']][$week->side_games] ?? [$week->side_games, 'zinc'])
+        <flux:badge size="sm" :color="$sideGame[1]" inset="top bottom">{{ $sideGame[0] }}</flux:badge>
+    </flux:table.cell>
 
-	<flux:table.cell>
-		{{ $week->side_games }}
-	</flux:table.cell>
+    <flux:table.cell>
+        <div class="flex flex-wrap gap-1">
+            @if ($week->back_nine)
+                <flux:badge size="sm" color="orange" inset="top bottom">Back nine</flux:badge>
+            @endif
+            @if ($week->ignore_scores)
+                <flux:badge size="sm" color="zinc" inset="top bottom">Not counted</flux:badge>
+            @endif
+        </div>
+    </flux:table.cell>
 
-	<flux:table.cell class="text-center">
-		@if($week->back_nine)
-			<flux:icon.check-badge class="text-red-500 dark:text-red-300" />
-		@endif
-	</flux:table.cell>
+    <flux:table.cell align="end">
+        <flux:button size="sm" variant="ghost" icon="pencil-square" href="{{ route('week-score-edit', [$week]) }}" wire:navigate>Scores</flux:button>
+    </flux:table.cell>
 
     <flux:table.cell>
         <flux:dropdown align="end" offset="-15">
@@ -153,6 +164,7 @@ new class extends Component
             <flux:menu class="min-w-32">
                 <flux:menu.item href="{{ route('week-score-edit', [$week]) }}" icon="cursor-arrow-ripple">Edit Week Scores</flux:menu.item>
                 <flux:menu.item wire:click="edit" icon="pencil-square">Edit</flux:menu.item>
+                <flux:menu.item wire:click="$parent.pushBack({{ $week->id }})" wire:confirm="Rain out: move week {{ $week->week_order }} and every later week back one week?" icon="cloud">Rain out</flux:menu.item>
                 <flux:menu.item wire:click="remove" icon="trash" variant="danger">Remove</flux:menu.item>
             </flux:menu>
         </flux:dropdown>
@@ -200,7 +212,7 @@ new class extends Component
 
 				<flux:select wire:model="side_games" label="Side Games">
 					<flux:select.option>Pin</flux:select.option>
-					<flux:select.option>Low Net</flux:select.option>
+					<flux:select.option value="Net">Low Net</flux:select.option>
 				</flux:select>
 
 				<flux:checkbox wire:model="ignore_scores" label="Ignore Week" />

@@ -56,11 +56,19 @@ class extends Component
 
     public function remove($id)
     {
-        User::findOrFail($id)->delete();
+        $user = User::findOrFail($id);
+
+        Flux::modal('user-remove-'.$user->id)->close();
+
+        if ($user->players()->exists()) {
+            Flux::toast(variant: 'danger', text: 'This user has played in the league, so mark them inactive instead of deleting them.');
+
+            return;
+        }
+
+        $user->delete();
 
         $this->resetPage();
-
-        Flux::modal('user-remove')->close();
 
         Flux::toast('User has been deleted.');
     }
@@ -120,68 +128,55 @@ class extends Component
     }
 }; ?>
 
-<div>
-    <div class="flex justify-between items-center">
-        <div>
-            <flux:heading>Site users</flux:heading>
-            <flux:subheading>Manage the site's users and their roles</flux:subheading>
+<div class="space-y-6">
+    <x-admin.page-header title="Members" description="Everyone with an account, past and present. Inactive members stay for league history.">
+        <x-slot:actions>
+            <div x-data="{ copy(text) { navigator.clipboard.writeText(text).then(() => Flux.toast({ heading: 'Copied', text: 'Every email address is on your clipboard.', variant: 'success' })) } }">
+                <flux:button icon="clipboard-document" @click="copy('{{ implode(', ', $emails) }}')">Copy emails</flux:button>
+            </div>
+
+            <flux:modal.trigger name="user-add">
+                <flux:button variant="primary" icon="user-plus">Add member</flux:button>
+            </flux:modal.trigger>
+        </x-slot:actions>
+    </x-admin.page-header>
+
+    <x-admin.panel :padded="false">
+        <div class="grid gap-3 border-b border-zinc-100 p-4 sm:grid-cols-[1fr_auto_auto] dark:border-zinc-800">
+            <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="Search by name" clearable />
+            <flux:select wire:model.live="filterActive" class="sm:w-40">
+                <flux:select.option value="">All statuses</flux:select.option>
+                <flux:select.option value="1">Active</flux:select.option>
+                <flux:select.option value="0">Inactive</flux:select.option>
+            </flux:select>
+            <flux:select wire:model.live="filterAdmin" class="sm:w-40">
+                <flux:select.option value="">All roles</flux:select.option>
+                <flux:select.option value="1">Admins</flux:select.option>
+                <flux:select.option value="0">Members</flux:select.option>
+            </flux:select>
         </div>
 
-		<div class="flex items-center space-x-4">
-			<div
-				x-data="{
-				copyToClipboard(text) {
-					navigator.clipboard.writeText(text).then(() => {
-						Flux.toast({
-							heading: 'Copied',
-							text: 'The email addresses have been copied to the clipboard.',
-							variant: 'success',
-						})
-					});
-				}
-				}"
-			>
-				<flux:button @click="copyToClipboard('{{ implode(', ', $emails) }}')" variant="ghost">Copy All Emails</flux:button>
-			</div>
+        <div class="px-4 pb-2">
+            <flux:table :paginate="$users">
+                <flux:table.columns>
+                    <flux:table.column>Member</flux:table.column>
+                    <flux:table.column class="max-md:hidden">Phone</flux:table.column>
+                    <flux:table.column>Status</flux:table.column>
+                    <flux:table.column></flux:table.column>
+                </flux:table.columns>
 
-			<flux:modal.trigger name="user-add">
-				<flux:button size="sm" icon="user-plus">Add user</flux:button>
-			</flux:modal.trigger>
-		</div>
-    </div>
-
-	<div class="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4">
-		<flux:input wire:model.live="search" placeholder="Search users..." class="" />
-		<flux:select wire:model.live="filterActive">
-			<flux:select.option value="">All statuses</flux:select.option>
-			<flux:select.option value="1">Active</flux:select.option>
-			<flux:select.option value="0">Inactive</flux:select.option>
-		</flux:select>
-		<flux:select wire:model.live="filterAdmin">
-			<flux:select.option value="">All roles</flux:select.option>
-			<flux:select.option value="1">Admin</flux:select.option>
-			<flux:select.option value="0">Non-admin</flux:select.option>
-		</flux:select>
-	</div>
-
-
-    <flux:table :paginate="$users" class="mt-8">
-        <flux:table.columns>
-            <flux:table.column>Name</flux:table.column>
-            <flux:table.column>Email</flux:table.column>
-            <flux:table.column>Phone</flux:table.column>
-            <flux:table.column>Active</flux:table.column>
-            <flux:table.column>Admin</flux:table.column>
-            <flux:table.column></flux:table.column>
-		</flux:table.columns>
-
-        <flux:table.rows>
-            @foreach ($users as $user)
-                <livewire:admin.users.user :$user :key="$user->id" />
-            @endforeach
-        </flux:table.rows>
-    </flux:table>
-
+                <flux:table.rows>
+                    @forelse ($users as $user)
+                        <livewire:admin.users.user :$user :key="$user->id" />
+                    @empty
+                        <flux:table.row>
+                            <flux:table.cell colspan="4" class="py-10 text-center">No members match those filters.</flux:table.cell>
+                        </flux:table.row>
+                    @endforelse
+                </flux:table.rows>
+            </flux:table>
+        </div>
+    </x-admin.panel>
 
     <flux:modal name="user-add" class="md:w-96" variant="flyout">
         <form wire:submit="save" class="space-y-6">

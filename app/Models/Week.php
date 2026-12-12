@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class Week extends Model
@@ -184,7 +185,28 @@ class Week extends Model
             ->first() ?? $players->first();
     }
 
-    public function matchup($selected_matchup): \Illuminate\Support\Collection
+    /**
+     * Create an empty weekly score row for each team position, given to whoever held it the week before.
+     */
+    public function createScoreRows(): void
+    {
+        $previousWeek = Week::where('year_id', $this->year_id)
+            ->where('week_order', '<', $this->week_order)
+            ->orderBy('week_order', 'desc')
+            ->first();
+
+        foreach (Team::where('year_id', $this->year_id)->pluck('id') as $teamId) {
+            foreach (range(1, 4) as $position) {
+                $player = ($previousWeek ?? $this)->playerFor($teamId, $position);
+
+                if ($player) {
+                    Score::firstOrCreate(['player_id' => $player->id, 'score_type' => 'weekly_score', 'foreign_key' => $this->id]);
+                }
+            }
+        }
+    }
+
+    public function matchup($selected_matchup): Collection
     {
         $matchups = [
             'a' => [$this->id, $this->a_first_id, $this->a_second_id],

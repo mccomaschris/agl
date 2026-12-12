@@ -95,29 +95,30 @@ new class extends Component
 ?>
 
 <flux:table.row data-user-id="{{ $user->id }}">
-    <flux:table.cell variant="strong">
-		<flux:link href="{{ route('admin.users.show', $user) }}">
-			{{ $user->name }}
-		</flux:link>
-	</flux:table.cell>
+    <flux:table.cell>
+        <div class="flex items-center gap-3">
+            <flux:avatar size="sm" :initials="collect(explode(' ', $user->name))->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->join('')" @class(['bg-green-100! text-green-800!' => $user->active]) />
+            <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                    <flux:link href="{{ route('admin.users.show', $user) }}" wire:navigate variant="ghost" class="font-medium text-zinc-900! dark:text-white!">{{ $user->name }}</flux:link>
+                    @if ($user->admin)
+                        <flux:badge size="sm" color="green" icon="shield-check" inset="top bottom">Admin</flux:badge>
+                    @endif
+                </div>
+                <p class="truncate text-xs text-zinc-500">{{ $user->email ?: 'No email on file' }}</p>
+            </div>
+        </div>
+    </flux:table.cell>
 
-    <flux:table.cell>{{ $user->email }}</flux:table.cell>
-
-	<flux:table.cell>{{ $user->phone }}</flux:table.cell>
+    <flux:table.cell class="tabular-nums max-md:hidden">{{ $user->phone ?: '—' }}</flux:table.cell>
 
     <flux:table.cell>
-		@if($user->active)
-			<flux:badge color="emerald" size="sm" inset="top bottom">Active</flux:badge>
-		@else
-			<flux:badge size="sm" inset="top bottom">Inactive</flux:badge>
-		@endif
-	</flux:table.cell>
-
-	<flux:table.cell>
-		@if($user->admin)
-			<flux:badge color="emerald" size="sm" inset="top bottom">Admin</flux:badge>
-		@endif
-	</flux:table.cell>
+        @if ($user->active)
+            <flux:badge color="green" size="sm" inset="top bottom">Active</flux:badge>
+        @else
+            <flux:badge color="zinc" size="sm" inset="top bottom">Inactive</flux:badge>
+        @endif
+    </flux:table.cell>
 
     <flux:table.cell>
         <flux:dropdown align="end" offset="-15">
