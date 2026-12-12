@@ -74,6 +74,18 @@ class Player extends Model
         return $query->orderBy('team_id', 'asc')->orderby('position', 'asc')->get();
     }
 
+    /**
+     * The original player in each team position, leaving out substitutes added to it mid-season.
+     */
+    public function scopeFirstInPosition($query)
+    {
+        return $query->whereNotExists(fn ($earlier) => $earlier->selectRaw('1')
+            ->from('players as earlier')
+            ->whereColumn('earlier.team_id', 'players.team_id')
+            ->whereColumn('earlier.position', 'players.position')
+            ->whereColumn('earlier.id', '<', 'players.id'));
+    }
+
     public function scopeStats($query, $field, $order)
     {
         return $query->orderBy($field, $order);

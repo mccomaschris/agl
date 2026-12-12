@@ -189,7 +189,7 @@ class UpdatePlayerStats implements ShouldQueue
         $rank = 0;
         $count = 0;
 
-        $players = Player::where('year_id', $year->id)->where('substitute', '0')->stats('points', 'desc')->get();
+        $players = Player::where('year_id', $year->id)->where('substitute', '0')->firstInPosition()->stats('points', 'desc')->get();
 
         foreach ($players as $player) {
             $count++;
@@ -209,7 +209,7 @@ class UpdatePlayerStats implements ShouldQueue
         $rank = 0;
         $count = 0;
 
-        $players = Player::where('year_id', $year->id)->where('substitute', '0')->stats('won', 'desc')->get();
+        $players = Player::where('year_id', $year->id)->where('substitute', '0')->firstInPosition()->stats('won', 'desc')->get();
 
         foreach ($players as $player) {
             $count++;
@@ -230,7 +230,7 @@ class UpdatePlayerStats implements ShouldQueue
         $rank = 0;
         $count = 0;
 
-        $players = Player::where('year_id', $year->id)->where('substitute', '0')->stats('net_average', 'desc')->get();
+        $players = Player::where('year_id', $year->id)->where('substitute', '0')->firstInPosition()->stats('net_average', 'desc')->get();
 
         foreach ($players as $player) {
             if ($player->net_average == 0) {
@@ -248,7 +248,7 @@ class UpdatePlayerStats implements ShouldQueue
         }
 
         // Rank Players by Net Average in Position Groupings
-        $players = Player::where('year_id', $year->id)->where('substitute', '0')->where('net_average', '>', 0)->stats('net_average', 'asc')
+        $players = Player::where('year_id', $year->id)->where('substitute', '0')->firstInPosition()->where('net_average', '>', 0)->stats('net_average', 'asc')
             ->get()->groupBy('position');
 
         foreach ($players as $group) {

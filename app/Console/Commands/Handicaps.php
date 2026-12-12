@@ -155,7 +155,7 @@ class Handicaps extends Command
         }
 
         // Rank Players in Ascending Order By Full Handicap for 1-4 Rankings
-        $players = Player::whereIn('team_id', $teams)->where('substitute', '0')->orderBy('hc_full', 'asc')->get();
+        $players = Player::whereIn('team_id', $teams)->where('substitute', '0')->firstInPosition()->orderBy('hc_full', 'asc')->get();
 
         $prev = 400;
         $rank = 0;

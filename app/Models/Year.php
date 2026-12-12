@@ -62,6 +62,7 @@ class Year extends Model
     public function playerStandings($take = null)
     {
         return Player::where('year_id', $this->id)
+            ->firstInPosition()
             ->orderBy('points', 'desc')
             ->orderBy('won', 'desc')
             ->take($take)

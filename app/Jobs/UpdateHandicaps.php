@@ -189,7 +189,7 @@ class UpdateHandicaps implements ShouldQueue
         $player->save();
 
         $teams = Team::where('year_id', $year->id)->pluck('id');
-        $players = Player::whereIn('team_id', $teams)->where('substitute', '0')->orderBy('hc_full', 'asc')->get();
+        $players = Player::whereIn('team_id', $teams)->where('substitute', '0')->firstInPosition()->orderBy('hc_full', 'asc')->get();
 
         $prev = 400;
         $rank = 0;
@@ -209,7 +209,7 @@ class UpdateHandicaps implements ShouldQueue
             $player->save();
         }
 
-        $players = Player::whereIn('team_id', $teams)->where('substitute', '0')->orderBy('hc_ten', 'asc')->get();
+        $players = Player::whereIn('team_id', $teams)->where('substitute', '0')->firstInPosition()->orderBy('hc_ten', 'asc')->get();
 
         $prev = 400;
         $rank = 0;
