@@ -5,7 +5,7 @@ use App\Jobs\UpdatePlayerStats;
 use App\Jobs\UpdateRoundStats;
 use App\Models\Player;
 use App\Models\Score;
-use App\Models\Year;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
 
@@ -19,15 +19,25 @@ new class extends Component
 
     public $gross;
 
-    public $opponentScoreId = null;
+    public $memberHandicap = 0;
 
-    public array $opponentHoles = [1 => 0, 2 => 0, 3 => 0, 4 => 0, 5 => 0, 6 => 0, 7 => 0, 8 => 0, 9 => 0];
+    public int $opponentScoreId = 0;
 
-    public $myHandicap = 0;
+    public int $standInScoreId = 0;
 
-    public $opponentHandicap = 0;
+    /**
+     * The opponent's row, or null when nobody holds that spot.
+     *
+     * @var array{name: string, holes: list<int>, absent: bool, handicap: int}|null
+     */
+    public ?array $opponent = null;
 
-    public $displayHandicap = 0;
+    /**
+     * The opponent's partner, who plays this player when the opponent is absent.
+     *
+     * @var array{name: string, holes: list<int>, absent: bool, handicap: int}|null
+     */
+    public ?array $standIn = null;
 
     #[Validate('integer|nullable')]
     public $absent;
@@ -37,6 +47,9 @@ new class extends Component
 
     #[Validate('integer|nullable')]
     public $substitute_id;
+
+    #[Validate('integer|nullable')]
+    public $substitute_handicap;
 
     #[Validate('integer|nullable')]
     public $hole_1;
@@ -76,6 +89,7 @@ new class extends Component
         $this->absent = (bool) $this->score->absent;
         $this->weekly_winner = (bool) $this->score->weekly_winner;
         $this->substitute_id = (bool) $this->score->substitute_id;
+        $this->substitute_handicap = $this->score->substitute_handicap;
         $this->hole_1 = intval($this->score->hole_1);
         $this->hole_2 = intval($this->score->hole_2);
         $this->hole_3 = intval($this->score->hole_3);
@@ -87,30 +101,21 @@ new class extends Component
         $this->hole_9 = intval($this->score->hole_9);
         $this->points = intval($this->score->points);
 
-        $weekOrder = $this->score->week->week_order;
-        $hcField = match (true) {
-            $weekOrder <= 5 => 'hc_first',
-            $weekOrder <= 10 => 'hc_second',
-            $weekOrder <= 15 => 'hc_third',
-            default => 'hc_fourth',
-        };
-
-        $this->myHandicap = $this->score->player->$hcField;
-        $this->displayHandicap = $this->myHandicap;
+        $this->memberHandicap = $this->score->memberHandicap();
 
         $opponentPlayer = $this->score->opponent();
+
         if ($opponentPlayer) {
-            $this->opponentHandicap = $opponentPlayer->$hcField;
-            $opponentScore = Score::where('foreign_key', $this->score->foreign_key)
-                ->where('player_id', $opponentPlayer->id)
-                ->where('score_type', 'weekly_score')
-                ->first();
-            if ($opponentScore) {
-                $this->opponentScoreId = $opponentScore->id;
-                for ($i = 1; $i <= 9; $i++) {
-                    $this->opponentHoles[$i] = intval($opponentScore->{"hole_$i"});
-                }
-            }
+            $partnerPosition = $opponentPlayer->position % 2 ? $opponentPlayer->position + 1 : $opponentPlayer->position - 1;
+            $partner = $this->score->week->playerFor($opponentPlayer->team_id, $partnerPosition);
+
+            $opponentScore = $this->weekScoreFor($opponentPlayer);
+            $standInScore = $partner ? $this->weekScoreFor($partner) : null;
+
+            $this->opponentScoreId = (int) $opponentScore?->id;
+            $this->standInScoreId = (int) $standInScore?->id;
+            $this->opponent = $this->side($opponentScore);
+            $this->standIn = $this->side($standInScore);
         }
 
         $this->calculateGross();
@@ -121,20 +126,83 @@ new class extends Component
         if (str_starts_with($propertyName, 'hole_')) {
             $this->calculateGross();
         }
+
+        if (str_starts_with($propertyName, 'hole_') || in_array($propertyName, ['absent', 'substitute_id', 'substitute_handicap'])) {
+            $this->dispatch("score-row-changed.{$this->score->id}", holes: $this->holes(), absent: (bool) $this->absent, handicap: $this->handicap());
+        }
+    }
+
+    #[On('score-row-changed.{opponentScoreId}')]
+    public function opponentChanged(array $holes, bool $absent, int $handicap): void
+    {
+        $this->opponent = [...$this->opponent, 'holes' => $holes, 'absent' => $absent, 'handicap' => $handicap];
+    }
+
+    #[On('score-row-changed.{standInScoreId}')]
+    public function standInChanged(array $holes, bool $absent, int $handicap): void
+    {
+        $this->standIn = [...$this->standIn, 'holes' => $holes, 'absent' => $absent, 'handicap' => $handicap];
+    }
+
+    /**
+     * Lower every hole above the +2 maximum to the maximum.
+     */
+    public function capToMax(): void
+    {
+        foreach ($this->with()['results'] ?? [] as $i => $hole) {
+            if ($hole['overMax']) {
+                $this->{'hole_'.($i + 1)} = $hole['max'];
+            }
+        }
+
+        $this->updated('hole_1');
     }
 
     public function calculateGross()
     {
-        $this->gross =
-            (int) $this->hole_1 +
-            (int) $this->hole_2 +
-            (int) $this->hole_3 +
-            (int) $this->hole_4 +
-            (int) $this->hole_5 +
-            (int) $this->hole_6 +
-            (int) $this->hole_7 +
-            (int) $this->hole_8 +
-            (int) $this->hole_9;
+        $this->gross = array_sum($this->holes());
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function holes(): array
+    {
+        return array_map(fn (int $hole) => (int) $this->{"hole_$hole"}, range(1, 9));
+    }
+
+    public function handicap(): int
+    {
+        if ($this->substitute_id && filled($this->substitute_handicap)) {
+            return (int) $this->substitute_handicap;
+        }
+
+        return (int) $this->memberHandicap;
+    }
+
+    /**
+     * @return array{name: string, holes: list<int>, absent: bool, handicap: int}|null
+     */
+    private function side(?Score $score): ?array
+    {
+        if (! $score) {
+            return null;
+        }
+
+        return [
+            'name' => $score->player->user->name,
+            'holes' => array_map(fn (int $hole) => (int) $score->{"hole_$hole"}, range(1, 9)),
+            'absent' => (bool) $score->absent,
+            'handicap' => $score->playingHandicap(),
+        ];
+    }
+
+    private function weekScoreFor(Player $player): ?Score
+    {
+        return Score::where('foreign_key', $this->score->foreign_key)
+            ->where('player_id', $player->id)
+            ->where('score_type', 'weekly_score')
+            ->first();
     }
 
     public function save()
@@ -152,11 +220,11 @@ new class extends Component
         $this->score->weekly_winner = $this->weekly_winner;
         $this->score->absent = $this->absent;
         $this->score->substitute_id = $this->substitute_id;
+        $this->score->substitute_handicap = $this->substitute_id && filled($this->substitute_handicap) ? (int) $this->substitute_handicap : null;
 
         $this->score->save();
 
         $player = Player::find($this->score->player_id);
-        $year = Year::find($player->year_id);
 
         UpdateRoundStats::withChain([
             new UpdatePlayerStats($this->score->player),
@@ -172,77 +240,174 @@ new class extends Component
 
     public function with(): array
     {
+        $against = null;
+        $status = null;
+
+        if ($this->absent) {
+            $status = 'absent';
+        } elseif (! $this->opponent) {
+            $status = 'no-opponent';
+        } elseif (! $this->opponent['absent']) {
+            $against = $this->opponent;
+        } elseif ($this->standIn && ! $this->standIn['absent']) {
+            $against = $this->standIn;
+            $status = 'stand-in';
+        } else {
+            $status = 'opponents-absent';
+        }
+
+        $results = $against
+            ? Score::holeResults($this->holes(), $against['holes'], $this->handicap(), $against['handicap'])
+            : null;
+
+        $tally = collect($results ?? [])->countBy('result');
+
         return [
             'score' => $this->score,
             'gross' => $this->gross,
-            'hole_1' => $this->hole_1,
-            'hole_2' => $this->hole_2,
-            'hole_3' => $this->hole_3,
-            'hole_4' => $this->hole_4,
-            'hole_5' => $this->hole_5,
-            'hole_6' => $this->hole_6,
-            'hole_7' => $this->hole_7,
-            'hole_8' => $this->hole_8,
-            'hole_9' => $this->hole_9,
-            'points' => $this->points,
-            'absent' => $this->absent,
-            'weekly_winner' => $this->weekly_winner,
-            'substitute_id' => $this->substitute_id,
-            'displayHandicap' => $this->displayHandicap,
+            'handicap' => $this->handicap(),
+            'against' => $against,
+            'status' => $status,
+            'results' => $results,
+            'won' => $tally->get('won', 0),
+            'lost' => $tally->get('lost', 0),
+            'played' => $tally->except('')->sum(),
+            'overMaxHoles' => collect($results ?? [])->filter(fn ($hole) => $hole['overMax'])->keys()->map(fn ($i) => $i + 1),
         ];
     }
 }; ?>
 
-<x-table.tr-body
-    class="{{ $isOdd ? '' : 'not-last:border-b-4! border-zinc-500' }}"
-    x-data="{myH:[{{ (int)$hole_1 }},{{ (int)$hole_2 }},{{ (int)$hole_3 }},{{ (int)$hole_4 }},{{ (int)$hole_5 }},{{ (int)$hole_6 }},{{ (int)$hole_7 }},{{ (int)$hole_8 }},{{ (int)$hole_9 }}],oppH:[{{ (int)$opponentHoles[1] }},{{ (int)$opponentHoles[2] }},{{ (int)$opponentHoles[3] }},{{ (int)$opponentHoles[4] }},{{ (int)$opponentHoles[5] }},{{ (int)$opponentHoles[6] }},{{ (int)$opponentHoles[7] }},{{ (int)$opponentHoles[8] }},{{ (int)$opponentHoles[9] }}],myHc:{{ (int)$myHandicap }},oppHc:{{ (int)$opponentHandicap }},scoreId:{{ (int)$scoreId }},oppScoreId:{{ (int)($opponentScoreId ?? 0) }},si:[8,2,6,3,4,9,5,7,1],init(){window.addEventListener('league-hole-updated',(e)=>{if(e.detail.scoreId===this.oppScoreId){this.oppH[e.detail.hole]=e.detail.value;}});},updateHole(h,v){let n=parseInt(v)||0;this.myH[h]=n;window.dispatchEvent(new CustomEvent('league-hole-updated',{detail:{scoreId:this.scoreId,hole:h,value:n}}));},isFlag(i){let m=this.myH[i]||0,o=this.oppH[i]||0;return m>0&&o>0&&m>o+2;},winner(i){let m=this.myH[i]||0,o=this.oppH[i]||0;if(!m||!o)return null;let d=this.myHc-this.oppHc,s=this.si[i],mS=d>0?(d>=s?1:0)+(d>=9+s?1:0):0,oS=d<0?(Math.abs(d)>=s?1:0)+(Math.abs(d)>=9+s?1:0):0;return m-mS<o-oS?'win':m-mS>o-oS?'lose':'tie';},cellStyle(i){if(this.isFlag(i))return 'background-color:#dc2626';let w=this.winner(i);if(w==='win')return 'background-color:#dcfce7';if(w==='lose')return 'background-color:#fee2e2';if(w==='tie')return 'background-color:#fef3c7';return '';}}"
->
-	<x-table.td id="{{ $score->id }}" class="text-sm! pl-2! text-left! whitespace-normal!">
-		<a href="{{ route('player-score', ['player' => $score->player_id]) }}">{{ $score->player->user->name }}</a>
-        <span class="text-xs text-zinc-400 ml-1">({{ $displayHandicap }})</span>
-        @if ($score->substitute_id > 0) <span class="font-bold">(S)</span>@endif
-	</x-table.td>
-	<x-table.td class="text-sm!">
-		<flux:checkbox class="mx-auto!" wire:model.live="absent" />
-	</x-table.td>
-	<x-table.td class="text-sm!">
-		<flux:checkbox class="mx-auto!" wire:model="weekly_winner" />
-	</x-table.td>
-	<x-table.td class="text-sm!">
-		<flux:checkbox class="mx-auto!" wire:model="substitute_id" />
-	</x-table.td>
+<tr wire:key="score-row-{{ $score->id }}" @class(['group/row', 'opacity-60' => $absent])>
+    <td class="sticky left-0 z-10 bg-white px-4 py-2 dark:bg-zinc-900">
+        <div class="flex items-center gap-2" id="{{ $score->id }}">
+            @if ($isOdd)
+                <span class="w-6 shrink-0 rounded bg-zinc-100 py-0.5 text-center text-[11px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">#{{ $score->player->position }}</span>
+            @else
+                <span class="w-6 shrink-0 text-center text-[11px] font-medium text-zinc-400">vs</span>
+            @endif
+            <div class="min-w-0">
+                <a href="{{ route('player-score', ['player' => $score->player_id]) }}" class="block truncate font-medium text-zinc-900 hover:text-green-700 dark:text-white">{{ $score->player->user->name }}</a>
+                <div class="flex items-center gap-1.5 text-xs whitespace-nowrap text-zinc-500">
+                    @if ($substitute_id)
+                        <label class="flex items-center gap-1">
+                            Sub HC
+                            <input
+                                type="number"
+                                inputmode="numeric"
+                                wire:model.live.debounce.400ms="substitute_handicap"
+                                placeholder="{{ $memberHandicap }}"
+                                aria-label="Substitute's handicap"
+                                title="Handicap the substitute played with. Leave blank to use the member's ({{ $memberHandicap }})."
+                                class="h-5 w-9 rounded border border-amber-300 bg-amber-50 text-center text-xs font-semibold text-zinc-900 tabular-nums placeholder:font-normal placeholder:text-amber-500/60 [appearance:textfield] focus:border-amber-500 focus:outline-none dark:bg-amber-950 dark:text-white [&::-webkit-inner-spin-button]:appearance-none"
+                            />
+                        </label>
+                    @else
+                        <span>HC {{ $handicap }}</span>
+                        <span class="text-zinc-300">·</span>
+                        <span>Team {{ $score->player->team?->name }}</span>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </td>
+
+    <td class="px-1 py-2 text-center"><flux:checkbox class="mx-auto!" wire:model.live="absent" aria-label="Absent" /></td>
+    <td class="px-1 py-2 text-center"><flux:checkbox class="mx-auto!" wire:model="weekly_winner" aria-label="Won the side game" /></td>
+    <td class="px-1 py-2 text-center"><flux:checkbox class="mx-auto!" wire:model.live="substitute_id" aria-label="Substitute played" /></td>
 
     @for ($i = 1; $i <= 9; $i++)
-    <x-table.td
-        class="text-sm! p-0!"
-        x-bind:style="cellStyle({{ $i - 1 }})"
-    >
-        <div class="px-1 py-4" @input="updateHole({{ $i - 1 }}, $event.target.value)">
-            <flux:input
-                pattern="[0-9]*"
-                inputmode="numeric"
-                type="number"
-                :disabled="$absent"
-                wire:model.live="hole_{{ $i }}"
-                class="w-20!"
-                onfocus="this.select()"
-            />
-        </div>
-    </x-table.td>
+        @php($hole = $results[$i - 1] ?? null)
+        <td class="px-0.5 py-2">
+            <div class="relative mx-auto w-10">
+                <input
+                    type="number"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    min="0"
+                    aria-label="Hole {{ $i }}"
+                    wire:model.live="hole_{{ $i }}"
+                    @disabled($absent)
+                    onfocus="this.select()"
+                    @if ($hole && $hole['overMax']) title="Max is {{ $hole['max'] }}, two over {{ $against['name'] }}. Counts as {{ $hole['max'] }}." @endif
+                    @class([
+                        'block h-10 w-10 rounded-md border text-center text-base font-semibold tabular-nums [appearance:textfield] focus:ring-2 focus:ring-green-500/30 focus:outline-none disabled:cursor-not-allowed disabled:bg-zinc-50 disabled:text-zinc-300 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+                        'border-zinc-200 bg-white text-zinc-900 focus:border-green-500 dark:border-zinc-700 dark:bg-zinc-800 dark:text-white' => ! $hole || ! $hole['result'],
+                        'border-green-300 bg-green-100 text-green-900 focus:border-green-500' => $hole && $hole['result'] === 'won',
+                        'border-red-200 bg-red-50 text-red-900 focus:border-red-400' => $hole && $hole['result'] === 'lost',
+                        'border-amber-200 bg-amber-50 text-amber-900 focus:border-amber-400' => $hole && $hole['result'] === 'halved',
+                        'ring-2 ring-red-500 ring-offset-1' => $hole && $hole['overMax'],
+                    ])
+                />
+                @if ($hole && $hole['strokes'] > 0)
+                    <span class="pointer-events-none absolute top-1 right-1 flex gap-0.5" title="Gets {{ $hole['strokes'] }} {{ Str::plural('stroke', $hole['strokes']) }}">
+                        @for ($s = 0; $s < $hole['strokes']; $s++)
+                            <span class="size-1 rounded-full bg-zinc-500"></span>
+                        @endfor
+                    </span>
+                @endif
+                @if ($hole && $hole['overMax'])
+                    <span class="pointer-events-none absolute -bottom-1.5 left-1/2 -translate-x-1/2 rounded bg-red-600 px-1 text-[9px] leading-tight font-bold whitespace-nowrap text-white">max {{ $hole['max'] }}</span>
+                @endif
+            </div>
+        </td>
     @endfor
 
-    <x-table.td class="text-sm!">{{ number_format($gross, 0) }}</x-table.td>
-    <x-table.td class="text-sm!">
-		<flux:select wire:model="points" wire:blur="save">
-			<flux:select.option value=""></flux:select.option>
-			<flux:select.option value="0">0</flux:select.option>
-			<flux:select.option value="1">1</flux:select.option>
-			<flux:select.option value="2">2</flux:select.option>
-		</flux:select>
-    </x-table.td>
+    <td class="px-2 py-2 text-center">
+        <span @class([
+            'inline-block min-w-10 rounded-md px-2 py-1 text-base font-semibold tabular-nums',
+            'bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-white' => $gross > 0,
+            'text-zinc-300' => ! $gross,
+        ])>{{ $absent ? 'ABS' : number_format($gross, 0) }}</span>
+    </td>
 
-    <x-table.td class="text-sm!">
-		<flux:button wire:click="save" icon="check-circle" />
-    </x-table.td>
-</x-table.tr-body>
+    <td class="px-2 py-2 text-xs leading-snug">
+        @if ($status === 'absent')
+            <span class="text-zinc-400">Absent</span>
+        @elseif ($status === 'no-opponent')
+            <span class="text-zinc-400">No opponent</span>
+        @elseif ($status === 'opponents-absent')
+            <span class="font-medium text-zinc-700 dark:text-zinc-200">Both opponents absent</span>
+            <div class="text-zinc-500">2 pts if he finishes</div>
+        @else
+            @if ($played > 0)
+                <span @class([
+                    'font-semibold tabular-nums',
+                    'text-green-700' => $won > $lost,
+                    'text-red-700' => $won < $lost,
+                    'text-amber-700' => $won === $lost,
+                ])>
+                    {{ $won > $lost ? 'Up' : ($won < $lost ? 'Down' : 'All square') }}
+                    @if ($won !== $lost) {{ abs($won - $lost) }} @endif
+                </span>
+                <span class="text-zinc-400">{{ $played === 9 ? 'final' : 'thru '.$played }}</span>
+            @else
+                <span class="text-zinc-400">Not started</span>
+            @endif
+            @if ($status === 'stand-in')
+                <div class="text-amber-700" title="His opponent is absent, so he plays his opponent's partner.">vs {{ $against['name'] }} (partner)</div>
+            @endif
+            @if ($overMaxHoles->isNotEmpty())
+                <div class="flex items-center gap-1.5 font-medium whitespace-nowrap text-red-600">
+                    Over max on {{ $overMaxHoles->join(', ') }}
+                    <button type="button" wire:click="capToMax" class="rounded border border-red-200 px-1 text-[11px] hover:bg-red-50">Cap</button>
+                </div>
+            @endif
+        @endif
+    </td>
 
+    <td class="px-2 py-2">
+        <flux:select wire:model="points" wire:blur="save" size="sm" class="w-16!" aria-label="Points">
+            <flux:select.option value="">–</flux:select.option>
+            <flux:select.option value="0">0</flux:select.option>
+            <flux:select.option value="1">1</flux:select.option>
+            <flux:select.option value="2">2</flux:select.option>
+        </flux:select>
+    </td>
+
+    <td class="px-4 py-2 text-right">
+        <div class="flex items-center justify-end gap-2">
+            <span wire:dirty class="flex items-center gap-1 text-xs font-medium text-amber-600"><span class="size-1.5 rounded-full bg-amber-500"></span>Unsaved</span>
+            <flux:button size="sm" wire:click="save" icon="check" variant="primary">Save</flux:button>
+        </div>
+    </td>
+</tr>

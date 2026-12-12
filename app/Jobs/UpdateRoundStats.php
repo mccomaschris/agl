@@ -75,6 +75,10 @@ class UpdateRoundStats implements ShouldQueue
      */
     private function calculateNetScore(Score $score, int $weekOrder): int
     {
+        if ($score->substitute_id && $score->substitute_handicap !== null) {
+            return $score->gross - $score->substitute_handicap;
+        }
+
         if ($weekOrder <= 5) {
             return $score->gross - $score->player->hc_first;
         } elseif ($weekOrder <= 10) {
