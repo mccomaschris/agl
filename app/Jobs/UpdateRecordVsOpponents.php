@@ -65,13 +65,9 @@ class UpdateRecordVsOpponents implements ShouldQueue
 
     protected function processPositionMatchup(Week $week, int $team1Id, int $team2Id, int $position): void
     {
-        $player1 = Player::where('team_id', $team1Id)
-            ->where('position', $position)
-            ->first();
+        $player1 = $week->playerFor($team1Id, $position);
 
-        $player2 = Player::where('team_id', $team2Id)
-            ->where('position', $position)
-            ->first();
+        $player2 = $week->playerFor($team2Id, $position);
 
         if (! $player1 || ! $player2) {
             return;

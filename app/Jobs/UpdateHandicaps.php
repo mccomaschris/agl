@@ -101,9 +101,14 @@ class UpdateHandicaps implements ShouldQueue
             }
         }
 
-        $player->hc_second = $this->calc($qtr_1_scores, 3, '2');
-        $player->hc_third = $this->calc($qtr_2_scores, 5, '3');
-        $player->hc_fourth = $this->calc($qtr_3_scores, 8, '4');
+        $firstWeekOrder = Week::whereIn('id', Score::where('player_id', $player->id)
+            ->where('score_type', 'weekly_score')
+            ->select('foreign_key'))
+            ->min('week_order') ?? 1;
+
+        $player->hc_second = $firstWeekOrder > 5 ? $player->hc_first : $this->calc($qtr_1_scores, 3, '2');
+        $player->hc_third = $firstWeekOrder > 10 ? $player->hc_second : $this->calc($qtr_2_scores, 5, '3');
+        $player->hc_fourth = $firstWeekOrder > 15 ? $player->hc_third : $this->calc($qtr_3_scores, 8, '4');
         $player->hc_playoff = $this->calc($qtr_4_scores, 10, 'po');
         $player->hc_18 = round($player->hc_playoff * 1.5);
 

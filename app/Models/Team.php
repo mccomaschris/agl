@@ -25,22 +25,22 @@ class Team extends Model
 
     public function onePlayer(): HasOne
     {
-        return $this->hasOne(Player::class)->with('user')->where('position', 1);
+        return $this->hasOne(Player::class)->with('user')->where('position', 1)->orderBy('id');
     }
 
     public function twoPlayer(): HasOne
     {
-        return $this->hasOne(Player::class)->with('user')->where('position', 2);
+        return $this->hasOne(Player::class)->with('user')->where('position', 2)->orderBy('id');
     }
 
     public function threePlayer(): HasOne
     {
-        return $this->hasOne(Player::class)->with('user')->where('position', 3);
+        return $this->hasOne(Player::class)->with('user')->where('position', 3)->orderBy('id');
     }
 
     public function fourPlayer(): HasOne
     {
-        return $this->hasOne(Player::class)->with('user')->where('position', 4);
+        return $this->hasOne(Player::class)->with('user')->where('position', 4)->orderBy('id');
     }
 
     public function getTeamNamesAttribute(): string
