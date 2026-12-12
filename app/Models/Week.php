@@ -219,7 +219,7 @@ class Week extends Model
             ->join('teams', 'players.team_id', '=', 'teams.id')
             ->join('users', 'players.user_id', '=', 'users.id')
             ->join('weeks', 'scores.foreign_key', '=', 'weeks.id')
-            ->select('teams.name as team_name', 'teams.id', 'users.name as player_name', 'scores.*')
+            ->select('teams.name as team_name', 'teams.id', 'users.name as player_name', 'players.position as player_position', 'scores.*')
             ->whereRaw('weeks.id = ? and score_type = "weekly_score" and (teams.id =? or teams.id = ?)',
                 $matchups[$selected_matchup])
             ->orderBy('players.position', 'asc')
