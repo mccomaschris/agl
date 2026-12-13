@@ -37,7 +37,7 @@
 						@if(count($item->teams))
 						<tr>
 							<td class="text-center">{{ $item->name }}</td>
-							<td><strong class="text-zinc-900">Team {{ $item->teams[0]->name }}</strong>
+							<td><strong class="text-zinc-900 dark:text-zinc-50">Team {{ $item->teams[0]->name }}</strong>
 								<br>
 								<span class="text-xs">
 									@foreach ($item->teams[0]->players as $player)

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
-    <meta name="theme-color" content="#04954A">
+    <meta name="theme-color" content="#04954A" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#052e16" media="(prefers-color-scheme: dark)">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="mobile-web-app-capable" content="yes">
@@ -42,11 +43,11 @@
 	@fluxAppearance
 </head>
 <body
-	class="font-sans mb-20 pb-10 @yield('body-css') [:where(&amp;)]:bg-zinc-100 [:where(&amp;)]:dark:bg-zinc-900 antialiased min-h-screen theme-accent-blue"
+	class="font-sans mb-20 pb-10 @yield('body-css') [:where(&)]:bg-zinc-100 [:where(&)]:dark:bg-zinc-950 dark:text-zinc-300 antialiased min-h-screen theme-accent-blue"
 	x-data="{ mobileOpen: false }"
 >
     <div id="app" class="pb-24 sm:pb-12">
-		<nav class="bg-green-500 shadow-sm" style="padding-top: env(safe-area-inset-top)">
+		<nav class="bg-green-500 shadow-sm dark:bg-green-950 dark:shadow-none dark:border-b dark:border-white/10" style="padding-top: env(safe-area-inset-top)">
 			<div class="mx-auto max-w-7xl px-2 sm:px-6 lg:px-8">
 				<div class="relative flex h-16 justify-between">
 					<div class="absolute inset-y-0 left-0 flex items-center sm:hidden">
@@ -89,7 +90,20 @@
 						</div>
 					</div>
 					<div class="absolute inset-y-0 right-0 flex items-center pr-2 sm:static sm:inset-auto sm:ml-6 sm:pr-0">
-						<div class="relative ml-3">
+						<div class="relative ml-3 flex items-center gap-2">
+							<flux:dropdown x-data align="end">
+								<flux:button square aria-label="Color scheme">
+									<flux:icon.sun x-show="$flux.appearance === 'light' || ($flux.appearance === 'system' && ! $flux.dark)" variant="mini" />
+									<flux:icon.moon x-show="$flux.appearance === 'dark' || ($flux.appearance === 'system' && $flux.dark)" x-cloak variant="mini" />
+								</flux:button>
+
+								<flux:menu>
+									<flux:menu.item icon="sun" x-on:click="$flux.appearance = 'light'">Light</flux:menu.item>
+									<flux:menu.item icon="moon" x-on:click="$flux.appearance = 'dark'">Dark</flux:menu.item>
+									<flux:menu.item icon="computer-desktop" x-on:click="$flux.appearance = 'system'">Match device</flux:menu.item>
+								</flux:menu>
+							</flux:dropdown>
+
 							@if(Auth::check())
 							<form action="{{ route('logout') }}" method="POST" class="lg:inline-block">
 								{{ csrf_field() }}
@@ -106,17 +120,17 @@
 
 			<div x-show="mobileOpen" x-cloak id="mobile-menu">
 			  	<div class="space-y-1 pt-2 pb-4">
-					<a href="{{ route('team-points', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Team Points</a>
-					<a href="{{ route('handicaps', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Handicaps</a>
-					<a href="{{ route('group-stats', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Group Stats</a>
-					<a href="{{ route('team-stats', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Team Stats</a>
-					<a href="{{ route('standings', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Standings</a>
-					<a href="{{ route('schedule', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Schedule</a>
-					<a href="{{ route('rules') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Rules</a>
-					<a href="{{ route('history') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">History &amp; Records</a>
+					<a href="{{ route('team-points', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Team Points</a>
+					<a href="{{ route('handicaps', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Handicaps</a>
+					<a href="{{ route('group-stats', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Group Stats</a>
+					<a href="{{ route('team-stats', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Team Stats</a>
+					<a href="{{ route('standings', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Standings</a>
+					<a href="{{ route('schedule', ['year' => $activeYear->name]) }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Schedule</a>
+					<a href="{{ route('rules') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Rules</a>
+					<a href="{{ route('history') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">History &amp; Records</a>
 					@if(Auth::check())
-						<a href="{{ route('waitlist.index') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Waitlist</a>
-						<a href="{{ route('members') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 py-2 pr-4 pl-3 text-base font-medium text-white">Members</a>
+						<a href="{{ route('waitlist.index') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Waitlist</a>
+						<a href="{{ route('members') }}" wire:navigate class="block border-l-4 border-green-800 bg-green-500 dark:bg-green-950 py-2 pr-4 pl-3 text-base font-medium text-white">Members</a>
 					@endif
 				</div>
 			</div>

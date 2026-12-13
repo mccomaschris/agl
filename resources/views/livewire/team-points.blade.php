@@ -56,9 +56,9 @@
 							<x-table.td><a class="font-semibold underline hover:no-underline" href="{{ route('player-score', ['player' => $player->id]) }}">{{ $player->user->name }}</a></x-table.td>
 							@foreach ($player->scores as $score)
 								@if ($score->absent)
-									<x-table.td class="bg-zinc-900! text-white! font-bold text-center">A</x-table.td>
+									<x-table.td class="bg-zinc-900! text-white! font-bold text-center dark:bg-zinc-700! dark:text-zinc-100!">A</x-table.td>
 								@elseif ($score->injury)
-									<x-table.td class="bg-zinc-900! text-white! font-bold text-center">I</x-table.td>
+									<x-table.td class="bg-zinc-900! text-white! font-bold text-center dark:bg-zinc-700! dark:text-zinc-100!">I</x-table.td>
 								@else
 									<x-table.td>{{ $score->points }} @if($score->substitute_id > 0)<span class="font-bold">(S)</span>@endif</x-table.td>
 								@endif

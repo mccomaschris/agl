@@ -11,6 +11,14 @@
     background-attachment: local, local, scroll, scroll;
 }
 
+.dark .table-scroll {
+    background-image:
+        linear-gradient(to right, var(--color-zinc-900) 30%, transparent),
+        linear-gradient(to left, var(--color-zinc-900) 30%, transparent),
+        radial-gradient(farthest-side at 0% 50%, rgba(0,0,0,.5), rgba(0,0,0,0)),
+        radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.5), rgba(0,0,0,0));
+}
+
 .table {
     @apply text-sm;
     white-space: nowrap;
@@ -18,35 +26,35 @@
 }
 
 .table tr.score {
-    @apply bg-zinc-200;
+    @apply bg-zinc-200 dark:bg-zinc-800;
 }
 
 .table th {
-    @apply bg-green-500 text-white p-2 border-b-4 border-green-600 font-semibold;
+    @apply bg-green-500 text-white p-2 border-b-4 border-green-600 font-semibold dark:bg-green-950 dark:text-green-50 dark:border-green-800;
 }
 
 .table tbody tr {
-    @apply bg-white border-b text-zinc-600 border-zinc-500;
+    @apply bg-white border-b text-zinc-600 border-zinc-500 dark:bg-zinc-900 dark:text-zinc-300 dark:border-zinc-800;
 }
 
 .table-striped tr:nth-child(even) {
-    @apply bg-zinc-50;
+    @apply bg-zinc-50 dark:bg-zinc-800/40;
 }
 
 .table tr.active-record td {
-    @apply font-semibold bg-green-100 text-zinc-800;
+    @apply font-semibold bg-green-100 text-zinc-800 dark:bg-green-950 dark:text-green-50;
 }
 
 .table-bordered > thead > tr > th,
 .table-bordered > thead > tr > td {
-    @apply border border-green-800;
+    @apply border border-green-800 dark:border-green-900;
 }
 
 .table-bordered > tbody > tr > th,
 .table-bordered > tbody > tr > td,
 .table-bordered > tfoot > tr > th,
 .table-bordered > tfoot > tr > td {
-    @apply border border-zinc-500;
+    @apply border border-zinc-500 dark:border-zinc-800;
 }
 
 .table.table-hover tbody tr:hover {
@@ -54,7 +62,7 @@
 }
 
 .table td {
-    @apply text-zinc-800 px-1 py-2;
+    @apply text-zinc-800 px-1 py-2 dark:text-zinc-200;
 }
 
 .table td.right-wall {
@@ -62,7 +70,7 @@
 }
 
 .table tr.totals td {
-    @apply bg-zinc-200 text-zinc-800 font-semibold;
+    @apply bg-zinc-200 text-zinc-800 font-semibold dark:bg-zinc-800 dark:text-zinc-100;
 }
 
 td.eagle-hole { background-color: rgba(254, 225, 115, 0.5); }
@@ -70,6 +78,11 @@ td.birdie-hole { background-color: rgba(129, 200, 162, 0.8); }
 td.par-hole { background-color: #fff; }
 td.bogey-hole { background-color: rgba(242, 118, 130, 0.8); }
 td.double-hole { background-color: rgba(	124, 171, 208, 0.5); }
+.dark td.eagle-hole { background-color: rgb(250 204 21 / 0.3); }
+.dark td.birdie-hole { background-color: rgb(74 222 128 / 0.3); }
+.dark td.par-hole { background-color: transparent; }
+.dark td.bogey-hole { background-color: rgb(248 113 113 / 0.3); }
+.dark td.double-hole { background-color: rgb(56 189 248 / 0.3); }
 td.absent_row {
     @apply text-zinc-200 bg-black-grey border-black-grey;
 }
