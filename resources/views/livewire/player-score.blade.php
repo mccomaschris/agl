@@ -82,10 +82,10 @@
 					<x-table.td class="font-bold text-zinc-900! bg-zinc-100! dark:text-zinc-50! dark:bg-zinc-800!">{{ number_format($season_avg->net_par, 1, '.', ',') }}</x-table.td>
 					<x-table.td class="font-bold text-zinc-900! bg-zinc-100! dark:text-zinc-50! dark:bg-zinc-800!">{{ $season_avg->points ? $season_avg->points : '0' }}</x-table.td>
 					<x-table.td class="font-bold text-yellow-800! bg-zinc-100! dark:bg-zinc-800! dark:text-yellow-100!">{{ $season_avg->eagle ? $season_avg->eagle : '0' }}</x-table.td>
-					<x-table.td class="font-bold text-green-800! bg-zinc-100!">{{ $season_avg->birdie ? $season_avg->birdie : '0' }}</x-table.td>
+					<x-table.td class="font-bold text-green-800! dark:text-green-200! dark:bg-zinc-800! bg-zinc-100!">{{ $season_avg->birdie ? $season_avg->birdie : '0' }}</x-table.td>
 					<x-table.td class="font-bold text-zinc-900! bg-zinc-100! dark:text-zinc-50! dark:bg-zinc-800!">{{ $season_avg->par ? $season_avg->par : '0' }}</x-table.td>
-					<x-table.td class="font-bold text-red-800! bg-zinc-100!">{{ $season_avg->bogey ? $season_avg->bogey : '0' }}</x-table.td>
-					<x-table.td class="font-bold text-blue-800! bg-zinc-100!">{{ $season_avg->double_bogey ? $season_avg->double_bogey : '0' }}</x-table.td>
+					<x-table.td class="font-bold text-red-800! dark:text-red-200! dark:bg-zinc-800! bg-zinc-100!">{{ $season_avg->bogey ? $season_avg->bogey : '0' }}</x-table.td>
+					<x-table.td class="font-bold text-blue-800! dark:text-sky-200! dark:bg-zinc-800! bg-zinc-100!">{{ $season_avg->double_bogey ? $season_avg->double_bogey : '0' }}</x-table.td>
 				</x-table.tr-body>
 			</x-table.tbody>
 		</x-table>

@@ -64,8 +64,8 @@
     </span><strong>
 </td>
 <td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r border-zinc-300 dark:border-zinc-800"><strong>{{ $score->points }}</strong></td>
-<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-yellow-800 dark:text-yellow-200 border-zinc-300">{{ $score->eagle}}</td>
-<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-green-800 dark:text-green-200 border-zinc-300">{{ $score->birdie}}</td>
+<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-yellow-800 dark:text-yellow-200 border-zinc-300 dark:border-zinc-800">{{ $score->eagle}}</td>
+<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-green-800 dark:text-green-200 border-zinc-300 dark:border-zinc-800">{{ $score->birdie}}</td>
 <td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r border-zinc-300 dark:border-zinc-800">{{ $score->par}}</td>
-<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-red-800 dark:text-red-200 border-zinc-300">{{ $score->bogey}}</td>
-<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-blue-800 dark:text-sky-200 border-zinc-300">{{ $score->double_bogey }}</td>
+<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-red-800 dark:text-red-200 border-zinc-300 dark:border-zinc-800">{{ $score->bogey}}</td>
+<td class="text-center px-1 py-4 text-base! whitespace-nowrap font-bold border-r text-blue-800 dark:text-sky-200 border-zinc-300 dark:border-zinc-800">{{ $score->double_bogey }}</td>
