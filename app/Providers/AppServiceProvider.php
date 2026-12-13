@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Blaze\Blaze;
 use Livewire\Component;
 
 class AppServiceProvider extends ServiceProvider
@@ -23,6 +24,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        Blaze::optimize()->in(resource_path('views/components/table'));
+
         Component::macro('notify', function ($message) {
             $this->dispatchBrowserEvent('notify', $message);
         });
