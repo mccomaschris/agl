@@ -11,9 +11,10 @@ class WeekController extends Controller
 {
     public function show(Year $year): View
     {
-        $weeks = Week::with('team_a', 'team_b', 'team_c', 'team_d', 'team_e', 'team_f')
-            ->where('year_id', $year->id)
+        $weeks = Week::where('year_id', $year->id)
             ->where('week_date', '>', Carbon::yesterday())->get();
+
+        Week::loadMatchupTeams($weeks);
 
         return view('weeks.show', compact('year', 'weeks'));
     }

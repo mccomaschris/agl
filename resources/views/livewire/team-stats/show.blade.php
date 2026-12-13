@@ -18,9 +18,7 @@ new class extends Component
     {
         return [
             'years' => Year::orderBy('name', 'desc')->get(),
-            'teams' => Team::where('year_id', $this->year->id)->with('players', 'players.user')->with(['players.scores' => function ($query) {
-                $query->where('score_type', 'weekly_score');
-            }])->get(),
+            'teams' => Team::where('year_id', $this->year->id)->with('players.user', 'players.weekly_scores.week', 'players.season_avg')->get(),
         ];
     }
 }; ?>
