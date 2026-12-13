@@ -20,10 +20,10 @@ new class extends Component
         return [
             'years' => Year::orderBy('name', 'desc')->get(),
             'teams' => Team::where('year_id', $this->year->id)->pluck('id'),
-            'ones' => Player::with('weekly_scores')->where('year_id', $this->year->id)->where('position', 1)->get(),
-            'twos' => Player::with('weekly_scores')->where('year_id', $this->year->id)->where('position', 2)->get(),
-            'threes' => Player::with('weekly_scores')->where('year_id', $this->year->id)->where('position', 3)->get(),
-            'fours' => Player::with('weekly_scores')->where('year_id', $this->year->id)->where('position', 4)->get(),
+            'ones' => Player::with('weekly_scores.week', 'season_avg')->where('year_id', $this->year->id)->where('position', 1)->get(),
+            'twos' => Player::with('weekly_scores.week', 'season_avg')->where('year_id', $this->year->id)->where('position', 2)->get(),
+            'threes' => Player::with('weekly_scores.week', 'season_avg')->where('year_id', $this->year->id)->where('position', 3)->get(),
+            'fours' => Player::with('weekly_scores.week', 'season_avg')->where('year_id', $this->year->id)->where('position', 4)->get(),
         ];
     }
 }; ?>

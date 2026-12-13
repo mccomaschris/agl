@@ -52,6 +52,7 @@ class Year extends Model
     public function teamStandings(): HasMany
     {
         return $this->hasMany(Team::class)
+            ->with('players')
             ->orderBy('points', 'desc')
             ->orderBy('p1_points', 'desc')
             ->orderBy('p2_points', 'desc')

@@ -118,6 +118,33 @@ class Week extends Model
     /**
      * Get the scores for the week.
      */
+    /**
+     * Load the team_a to team_f relations with their players for many weeks at once, in a fixed
+     * number of queries instead of nine per relation.
+     *
+     * @param  iterable<int, Week>  $weeks
+     */
+    public static function loadMatchupTeams(iterable $weeks): void
+    {
+        $columns = [
+            'team_a' => 'a_first_id', 'team_b' => 'a_second_id',
+            'team_c' => 'b_first_id', 'team_d' => 'b_second_id',
+            'team_e' => 'c_first_id', 'team_f' => 'c_second_id',
+        ];
+
+        $weeks = collect($weeks);
+
+        $teams = Team::with('onePlayer', 'twoPlayer', 'threePlayer', 'fourPlayer')
+            ->findMany($weeks->flatMap(fn (Week $week) => array_map(fn (string $column) => $week->$column, $columns))->filter()->unique()->values())
+            ->keyBy('id');
+
+        foreach ($weeks as $week) {
+            foreach ($columns as $relation => $column) {
+                $week->setRelation($relation, $teams->get($week->$column));
+            }
+        }
+    }
+
     public function scores(): HasMany
     {
         return $this->hasMany(Score::class);
