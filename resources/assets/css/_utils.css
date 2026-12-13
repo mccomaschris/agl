@@ -25,7 +25,7 @@
 }
 
 h1, h2, h3, h4, h4, h6 {
-    @apply text-zinc-900;
+    @apply text-zinc-900 dark:text-zinc-50;
 }
 
 .alert {

@@ -55,7 +55,7 @@
 		<flux:heading size="lg">Matchup #1</flux:heading>
 		<x-tables.weekly>
 			@foreach ($matchup_1 as $score)
-				<x-table.tr-body class="{{ (($loop->index + 1) % 2 == 0) ? 'border-b-4! border-zinc-500 last:border-b-0!' : '' }}" id="{{ $score->player_id }}">
+				<x-table.tr-body class="{{ (($loop->index + 1) % 2 == 0) ? 'border-b-4! border-zinc-500 dark:border-zinc-700! last:border-b-0!' : '' }}" id="{{ $score->player_id }}">
 					<x-table.td>Team #{{ $score->team_name }}</x-table.td>
 					<x-table.td class="text-left! pl-2!"><a href="{{ route('player-score', ['player' => $score->player_id]) }}">{{ $score->player_name }}</a>
 						@if ($score->substitute_id > 0) <span class="font-bold">(S)</span>@endif
@@ -77,7 +77,7 @@
 		<flux:heading size="lg">Matchup #2</flux:heading>
 		<x-tables.weekly>
 			@foreach ($matchup_2 as $score)
-				<x-table.tr-body class="{{ (($loop->index + 1) % 2 == 0) ? 'border-b-4! border-zinc-500 last:border-b-0!' : '' }}" id="{{ $score->player_id }}">
+				<x-table.tr-body class="{{ (($loop->index + 1) % 2 == 0) ? 'border-b-4! border-zinc-500 dark:border-zinc-700! last:border-b-0!' : '' }}" id="{{ $score->player_id }}">
 					<x-table.td>Team #{{ $score->team_name }}</x-table.td>
 					<x-table.td class="text-left! pl-2!"><a href="{{ route('player-score', ['player' => $score->player_id]) }}">{{ $score->player_name }}</a>
 						@if ($score->substitute_id > 0) <span class="font-bold">(S)</span>@endif
@@ -99,7 +99,7 @@
 		<flux:heading size="lg">Matchup #3</flux:heading>
 		<x-tables.weekly>
 			@foreach ($matchup_3 as $score)
-				<x-table.tr-body class="{{ (($loop->index + 1) % 2 == 0) ? 'border-b-4! border-zinc-500 last:border-b-0!' : '' }}" id="{{ $score->player_id }}">
+				<x-table.tr-body class="{{ (($loop->index + 1) % 2 == 0) ? 'border-b-4! border-zinc-500 dark:border-zinc-700! last:border-b-0!' : '' }}" id="{{ $score->player_id }}">
 					<x-table.td>Team #{{ $score->team_name }}</x-table.td>
 					<x-table.td class="text-left! pl-2!"><a href="{{ route('player-score', ['player' => $score->player_id]) }}">{{ $score->player_name }}</a>
 						@if ($score->substitute_id > 0) <span class="font-bold">(S)</span>@endif

@@ -257,7 +257,7 @@ new class extends Component
 						<x-table.td class="font-bold text-green-800! bg-zinc-100! dark:bg-zinc-800! dark:text-green-200!">{{ $allAverages->total_birdies ? $allAverages->total_birdies : '0' }}</x-table.td>
 						<x-table.td class="font-bold text-zinc-900! bg-zinc-100! dark:text-zinc-50! dark:bg-zinc-800!">{{ $allAverages->total_pars ? $allAverages->total_pars : '0' }}</x-table.td>
 						<x-table.td class="font-bold text-red-800! dark:text-red-200! bg-zinc-100! dark:bg-zinc-800!">{{ $allAverages->total_bogeys ? $allAverages->total_bogeys : '0' }}</x-table.td>
-						<x-table.td class="font-bold text-blue-800! bg-zinc-100! dark:bg-zinc-800!">{{ $allAverages->total_double_bogeys ? $allAverages->total_double_bogeys : '0' }}</x-table.td>
+						<x-table.td class="font-bold text-blue-800! bg-zinc-100! dark:bg-zinc-800! dark:text-sky-200!">{{ $allAverages->total_double_bogeys ? $allAverages->total_double_bogeys : '0' }}</x-table.td>
 					</x-table.tr-body>
 				</x-table.tbody>
 			</x-table>
@@ -295,7 +295,7 @@ new class extends Component
 		<div class="">
 			<div class="grid grid-cols-1 gap-4">
 				<div class="">
-					<div class="flex flex-col p-6 lg:pb-2 bg-zinc-900 rounded-lg">
+					<div class="flex flex-col p-6 lg:pb-2 bg-zinc-900 rounded-lg dark:bg-zinc-900 dark:ring-1 dark:ring-white/10">
 						<h3 class="font-semibold uppercase text-white text-base lg:text-lg">Points</h3>
 						<div class="flex flex-wrap items-center mt-2 lg:mt-4 ">
 							<div class="w-1/2 flex flex-col text-green-bright">
@@ -311,7 +311,7 @@ new class extends Component
 				</div>
 
 				<div class="">
-					<div class="flex flex-col p-6 lg:pt-2 bg-zinc-900 rounded-lg">
+					<div class="flex flex-col p-6 lg:pt-2 bg-zinc-900 rounded-lg dark:bg-zinc-900 dark:ring-1 dark:ring-white/10">
 						<h3 class="font-semibold uppercase text-white text-base lg:text-lg">Wins</h3>
 						<div class="flex flex-wrap items-center mt-2 lg:mt-4 ">
 							<div class="w-1/2 flex flex-col text-green-bright">
@@ -329,36 +329,36 @@ new class extends Component
 
 			<div class="flex flex-wrap mt-6 ">
 				<div class="w-full flex flex-col gap-4">
-					<div class="flex flex-col pb-6 px-6 pt-6 bg-green-500 rounded-lg">
+					<div class="flex flex-col pb-6 px-6 pt-6 bg-green-500 rounded-lg dark:bg-green-950 dark:ring-1 dark:ring-green-800/60">
 						<h3 class="font-semibold uppercase text-white text-base lg:text-lg">Gross Scores</h3>
 						<div class="flex flex-wrap items-center mt-2 lg:mt-4 ">
-							<div class="w-1/2 flex flex-col text-zinc-900">
-								<span class="block uppercase font-semibold tracking-tight text-green-900">Average</span>
+							<div class="w-1/2 flex flex-col text-zinc-900 dark:text-zinc-50">
+								<span class="block uppercase font-semibold tracking-tight text-green-900 dark:text-green-400">Average</span>
 								<span class="block text-2xl lg:text-3xl font-bold">{{ number_format($player->gross_average, 2) }}</span>
 							</div>
-							<div class="w-1/4 flex flex-col text-zinc-900 lg:text-right">
-								<span class="block uppercase font-semibold tracking-tight text-green-900">Low</span>
+							<div class="w-1/4 flex flex-col text-zinc-900 dark:text-zinc-50 lg:text-right">
+								<span class="block uppercase font-semibold tracking-tight text-green-900 dark:text-green-400">Low</span>
 								<span class="block text-2xl lg:text-3xl font-bold">{{ $player->low_gross }}</span>
 							</div>
-							<div class="w-1/4 flex flex-col text-zinc-900 lg:text-right">
-								<span class="block uppercase font-semibold tracking-tight text-green-900">High</span>
+							<div class="w-1/4 flex flex-col text-zinc-900 dark:text-zinc-50 lg:text-right">
+								<span class="block uppercase font-semibold tracking-tight text-green-900 dark:text-green-400">High</span>
 								<span class="block text-2xl lg:text-3xl font-bold">{{ $player->high_gross }}</span>
 							</div>
 						</div>
 					</div>
-					<div class="flex flex-col pb-6 px-6 pt-6 bg-green-500 rounded-lg">
+					<div class="flex flex-col pb-6 px-6 pt-6 bg-green-500 rounded-lg dark:bg-green-950 dark:ring-1 dark:ring-green-800/60">
 						<h3 class="font-semibold uppercase text-white text-base lg:text-lg">Net Scores</h3>
 						<div class="flex flex-wrap items-center mt-2 lg:mt-4">
-							<div class="w-1/2 flex flex-col text-zinc-900">
-								<span class="block uppercase font-semibold tracking-tight text-green-900">Average</span>
+							<div class="w-1/2 flex flex-col text-zinc-900 dark:text-zinc-50">
+								<span class="block uppercase font-semibold tracking-tight text-green-900 dark:text-green-400">Average</span>
 								<span class="block text-2xl lg:text-3xl font-bold">{{ number_format($player->net_average, 2) }}</span>
 							</div>
-							<div class="w-1/4 flex flex-col text-zinc-900 lg:text-right">
-								<span class="block uppercase font-semibold tracking-tight text-green-900">Low</span>
+							<div class="w-1/4 flex flex-col text-zinc-900 dark:text-zinc-50 lg:text-right">
+								<span class="block uppercase font-semibold tracking-tight text-green-900 dark:text-green-400">Low</span>
 								<span class="block text-2xl lg:text-3xl font-bold">{{ $player->low_net }}</span>
 							</div>
-							<div class="w-1/4 flex flex-col text-zinc-900 lg:text-right">
-								<span class="block uppercase font-semibold tracking-tight text-green-900">High</span>
+							<div class="w-1/4 flex flex-col text-zinc-900 dark:text-zinc-50 lg:text-right">
+								<span class="block uppercase font-semibold tracking-tight text-green-900 dark:text-green-400">High</span>
 								<span class="block text-2xl lg:text-3xl font-bold">{{ $player->high_net }}</span>
 							</div>
 						</div>
@@ -387,7 +387,7 @@ new class extends Component
 			@endif
 
 			<div class="mb-6 mt-6">
-				<div class="relative flex-1 rounded-lg px-6 py-4 bg-zinc-50 dark:bg-zinc-700">
+				<div class="relative flex-1 rounded-lg px-6 py-4 bg-zinc-50 dark:bg-zinc-900 dark:ring-1 dark:ring-white/10">
 					<flux:subheading>Scores Counting Toward Handicap</flux:subheading>
 
                     <flux:heading size="xl" class="mb-6">{{ $handicapCount }}</flux:heading>
