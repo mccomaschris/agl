@@ -7,7 +7,5 @@
 
   "[php]": {
     "editor.defaultFormatter": "open-southeners.laravel-pint"
-  },
-
-  "phpcs.enable": false
+  }
 }
