@@ -18,7 +18,6 @@
         "livewire/blaze": "^1.0",
         "livewire/flux-pro": "^2.0",
         "livewire/livewire": "^4.0",
-        "mccomaschris/marco-analytics": "dev-main",
         "predis/predis": "^3.8",
         "resend/resend-php": "^1.16",
         "symfony/http-client": "^8.2",
@@ -35,7 +34,7 @@
         "pestphp/pest": "^5.4",
         "pestphp/pest-plugin-laravel": "^5.0",
         "spatie/laravel-ignition": "^2.0",
-        "squizlabs/php_codesniffer": "^3.13"
+        "squizlabs/php_codesniffer": "^4.0"
     },
     "autoload": {
         "files": [
@@ -81,10 +80,6 @@
         "flux-pro": {
             "type": "composer",
             "url": "https://composer.fluxui.dev"
-        },
-		"marco-analytics": {
-			"type": "vcs",
-			"url": "git@github.com:mccomaschris/marco-analytics.git"
-		}
+        }
     }
 }

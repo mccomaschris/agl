@@ -37,6 +37,9 @@
 	<style>
 		[x-cloak] { display: none !important; }
 	</style>
+	<!-- Fathom - beautiful, simple website analytics -->
+	<script src="https://cdn.usefathom.com/script.js" data-site="TMNZSPPE" defer></script>
+	<!-- / Fathom -->
 </head>
 <body class="h-screen font-sans mb-20 pb-10 [:where(&)]:bg-zinc-100 [:where(&)]:dark:bg-zinc-900 @yield('body-css')">
     <div id="app">

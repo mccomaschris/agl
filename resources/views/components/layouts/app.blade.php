@@ -41,6 +41,9 @@
 		[x-cloak] { display: none !important; }
 	</style>
 	@fluxAppearance
+	<!-- Fathom - beautiful, simple website analytics -->
+	<script src="https://cdn.usefathom.com/script.js" data-site="TMNZSPPE" defer></script>
+	<!-- / Fathom -->
 </head>
 <body
 	class="font-sans mb-20 pb-10 @yield('body-css') [:where(&)]:bg-zinc-100 [:where(&)]:dark:bg-zinc-950 dark:text-zinc-300 antialiased min-h-screen theme-accent-blue"
