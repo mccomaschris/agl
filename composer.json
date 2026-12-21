@@ -33,8 +33,7 @@
         "nunomaduro/collision": "^8.1",
         "pestphp/pest": "^5.4",
         "pestphp/pest-plugin-laravel": "^5.0",
-        "spatie/laravel-ignition": "^2.0",
-        "squizlabs/php_codesniffer": "^4.0"
+        "spatie/laravel-ignition": "^2.0"
     },
     "autoload": {
         "files": [
@@ -70,7 +69,6 @@
         "sort-packages": true,
         "allow-plugins": {
             "composer/package-versions-deprecated": true,
-            "dealerdirect/phpcodesniffer-composer-installer": true,
             "pestphp/pest-plugin": true
         }
     },
