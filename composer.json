@@ -10,7 +10,7 @@
     "require": {
         "php": "^8.4",
         "aws/aws-sdk-php": "^3.397",
-        "guzzlehttp/guzzle": "^7.2",
+        "guzzlehttp/guzzle": "^8.8",
         "laravel/framework": "^13.0",
         "laravel/horizon": "^5.31",
         "laravel/socialite": "^5.18",
@@ -21,8 +21,8 @@
         "mccomaschris/marco-analytics": "dev-main",
         "predis/predis": "^3.8",
         "resend/resend-php": "^1.16",
-        "symfony/http-client": "^6.3",
-        "symfony/mailgun-mailer": "^6.3"
+        "symfony/http-client": "^8.2",
+        "symfony/mailgun-mailer": "^8.2"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^4.1",
@@ -32,10 +32,10 @@
         "laravel/sail": "^1.18",
         "mockery/mockery": "^1.4.4",
         "nunomaduro/collision": "^8.1",
-        "pestphp/pest": "^4.7",
-        "pestphp/pest-plugin-laravel": "^4.1",
+        "pestphp/pest": "^5.4",
+        "pestphp/pest-plugin-laravel": "^5.0",
         "spatie/laravel-ignition": "^2.0",
-        "squizlabs/php_codesniffer": "^3.5"
+        "squizlabs/php_codesniffer": "^3.13"
     },
     "autoload": {
         "files": [
